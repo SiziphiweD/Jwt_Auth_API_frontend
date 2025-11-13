@@ -1,0 +1,150 @@
+<div class="user-management-container">
+  <div class="header-section">
+    <h2>User Management</h2>
+    <div class="header-actions">
+      <button 
+        class="btn-toggle" 
+        (click)="toggleView()"
+        [class.active]="showAllUsers">
+        {{ showAllUsers ? 'Show My Users' : 'Show All Users' }}
+      </button>
+      <button class="btn-primary" (click)="showCreateUserForm()">Create New User</button>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <!-- Create User Form -->
+  <div *ngIf="showCreateForm" class="form-card">
+    <h3>Create New User</h3>
+    <form (ngSubmit)="createUser()">
+      <div class="form-group">
+        <label for="createFirstName">First Name *</label>
+        <input
+          type="text"
+          id="createFirstName"
+          [(ngModel)]="createUserDto.firstName"
+          name="firstName"
+          required
+          placeholder="Enter first name"
+        />
+      </div>
+      <div class="form-group">
+        <label for="createLastName">Last Name *</label>
+        <input
+          type="text"
+          id="createLastName"
+          [(ngModel)]="createUserDto.lastName"
+          name="lastName"
+          required
+          placeholder="Enter last name"
+        />
+      </div>
+      <div class="form-group">
+        <label for="createEmail">Email *</label>
+        <input
+          type="email"
+          id="createEmail"
+          [(ngModel)]="createUserDto.email"
+          name="email"
+          required
+          placeholder="Enter email"
+        />
+      </div>
+      <div class="form-group">
+        <label for="createPassword">Password *</label>
+        <input
+          type="password"
+          id="createPassword"
+          [(ngModel)]="createUserDto.password"
+          name="password"
+          required
+          placeholder="Enter password"
+        />
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Creating...' : 'Create User' }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="cancelForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Edit User Form -->
+  <div *ngIf="showEditForm && selectedUser" class="form-card">
+    <h3>Edit User: {{ selectedUser.firstName }} {{ selectedUser.lastName }}</h3>
+    <form (ngSubmit)="updateUser()">
+      <div class="form-group">
+        <label for="editFirstName">First Name</label>
+        <input
+          type="text"
+          id="editFirstName"
+          [(ngModel)]="updateUserDto.firstName"
+          name="editFirstName"
+          placeholder="Enter first name"
+        />
+      </div>
+      <div class="form-group">
+        <label for="editLastName">Last Name</label>
+        <input
+          type="text"
+          id="editLastName"
+          [(ngModel)]="updateUserDto.lastName"
+          name="editLastName"
+          placeholder="Enter last name"
+        />
+      </div>
+      <div class="form-group">
+        <label for="editPassword">New Password (leave empty to keep current)</label>
+        <input
+          type="password"
+          id="editPassword"
+          [(ngModel)]="updateUserDto.password"
+          name="editPassword"
+          placeholder="Enter new password"
+        />
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Updating...' : 'Update User' }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="cancelForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Users List -->
+  <div class="users-section">
+    <h3>{{ showAllUsers ? 'All Users' : 'My Users' }}</h3>
+    
+    <div *ngIf="loading" class="loading">Loading users...</div>
+    
+    <div *ngIf="!loading && ((showAllUsers && users.length === 0) || (!showAllUsers && myUsers.length === 0))" class="empty-state">
+      No users found.
+    </div>
+
+    <div class="users-grid" *ngIf="!loading">
+      <div class="user-card" *ngFor="let user of (showAllUsers ? users : myUsers)">
+        <div class="user-info">
+          <h4>{{ user.firstName }} {{ user.lastName }}</h4>
+          <p class="user-email">{{ user.email }}</p>
+          <p class="user-id">ID: {{ user.id }}</p>
+          <p class="user-created" *ngIf="user.createdById">Created By: {{ user.createdById }}</p>
+        </div>
+        <div class="user-actions">
+          <button class="btn-info" (click)="viewUserDetails(user)">View</button>
+          <button class="btn-edit" (click)="showEditUserForm(user)">Edit</button>
+          <button class="btn-delete" (click)="deleteUser(user)">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
